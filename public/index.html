@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="Manage student records, enrollment, and academic information.">
+    <title>Campus | Student Management</title>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#overview" aria-label="Campus dashboard">
+          <span class="brand-mark"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+          <span><strong>campus</strong><small>STUDENT PORTAL</small></span>
+        </a>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <button class="nav-item is-active" type="button" data-view="overview" aria-current="page">
+            <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Overview</span>
+          </button>
+          <button class="nav-item" type="button" data-view="students">
+            <i class="fa-solid fa-users" aria-hidden="true"></i><span>Students</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <span class="help-icon"><i class="fa-regular fa-circle-question" aria-hidden="true"></i></span>
+            <strong>Need a hand?</strong>
+            <p>Use the student directory to search, filter, and update records.</p>
+          </div>
+          <div class="user-card">
+            <span class="avatar">AD</span>
+            <span class="user-details"><strong>Administrator</strong><small>Campus office</small></span>
+            <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <button class="icon-button menu-button" id="menu-button" type="button" aria-label="Toggle navigation" aria-expanded="false">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+          </button>
+          <div class="breadcrumb"><span>Workspace</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="today-label" id="today-label"></span>
+            <span class="top-avatar" aria-hidden="true">AD</span>
+          </div>
+        </header>
+
+        <main class="content">
+          <section class="view is-visible" id="overview-view" aria-labelledby="overview-title">
+            <div class="page-heading">
+              <div>
+                <p class="eyebrow">CAMPUS AT A GLANCE</p>
+                <h1 id="overview-title">Good day, Administrator <span class="wave" aria-hidden="true">✦</span></h1>
+                <p class="page-subtitle">Here is what's happening with your students today.</p>
+              </div>
+              <button class="button button-primary" type="button" data-add-student>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Add student
+              </button>
+            </div>
+
+            <div class="stats-grid" aria-live="polite">
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon icon-violet"><i class="fa-solid fa-users" aria-hidden="true"></i></span><span class="stat-label">TOTAL STUDENTS</span></div>
+                <strong class="stat-value" id="stat-total">—</strong>
+                <span class="stat-note">All registered students</span>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon icon-green"><i class="fa-solid fa-user-check" aria-hidden="true"></i></span><span class="stat-label">ACTIVE STUDENTS</span></div>
+                <strong class="stat-value" id="stat-active">—</strong>
+                <span class="stat-note">Currently enrolled</span>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon icon-blue"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span><span class="stat-label">NEW THIS MONTH</span></div>
+                <strong class="stat-value" id="stat-new">—</strong>
+                <span class="stat-note">Recently registered</span>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span class="stat-icon icon-amber"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span><span class="stat-label">DEPARTMENTS</span></div>
+                <strong class="stat-value" id="stat-departments">—</strong>
+                <span class="stat-note">Represented in directory</span>
+              </article>
+            </div>
+
+            <div class="dashboard-grid">
+              <section class="panel department-panel" aria-labelledby="department-title">
+                <div class="panel-heading">
+                  <div><h2 id="department-title">Students by department</h2><p>Enrollment across departments</p></div>
+                  <span class="panel-icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
+                </div>
+                <div class="department-chart" id="department-chart">
+                  <p class="muted-message">Loading enrollment data...</p>
+                </div>
+              </section>
+
+              <section class="panel recent-panel" aria-labelledby="recent-title">
+                <div class="panel-heading">
+                  <div><h2 id="recent-title">Recently added</h2><p>Your latest student registrations</p></div>
+                  <button class="link-button" type="button" data-open-directory>View directory <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                </div>
+                <div class="table-wrap">
+                  <table class="recent-table">
+                    <thead><tr><th scope="col">Student</th><th scope="col">Department</th><th scope="col">Status</th></tr></thead>
+                    <tbody id="recent-list"><tr><td class="empty-state" colspan="3">Loading recent students...</td></tr></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+            <p class="page-error" id="dashboard-error" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="view" id="students-view" aria-labelledby="students-title">
+            <div class="page-heading directory-heading">
+              <div>
+                <p class="eyebrow">STUDENT RECORDS</p>
+                <h1 id="students-title">Student directory</h1>
+                <p class="page-subtitle">Search, filter, and manage your student information.</p>
+              </div>
+              <button class="button button-primary" type="button" data-add-student>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Add student
+              </button>
+            </div>
+
+            <section class="panel directory-panel" aria-label="Student directory">
+              <div class="directory-toolbar">
+                <label class="search-box" for="search-input">
+                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                  <input id="search-input" type="search" placeholder="Search name, email or student ID..." autocomplete="off">
+                  <kbd id="shortcut-hint">⌘ K</kbd>
+                </label>
+                <label class="select-filter">
+                  <span class="visually-hidden">Filter by department</span>
+                  <select id="department-filter"><option value="">All departments</option></select>
+                </label>
+                <label class="select-filter">
+                  <span class="visually-hidden">Filter by course</span>
+                  <select id="course-filter"><option value="">All courses</option></select>
+                </label>
+                <label class="select-filter">
+                  <span class="visually-hidden">Filter by status</span>
+                  <select id="status-filter">
+                    <option value="">All statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="On Leave">On leave</option>
+                    <option value="Graduated">Graduated</option>
+                  </select>
+                </label>
+                <label class="select-filter">
+                  <span class="visually-hidden">Filter by year</span>
+                  <select id="year-filter">
+                    <option value="">All years</option>
+                    <option value="1">Year 1</option><option value="2">Year 2</option>
+                    <option value="3">Year 3</option><option value="4">Year 4</option>
+                    <option value="5">Year 5</option><option value="6">Year 6</option>
+                    <option value="7">Year 7</option><option value="8">Year 8</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="directory-meta">
+                <p id="directory-count">Loading students...</p>
+                <label class="sort-control">Sort by
+                  <select id="sort-filter">
+                    <option value="createdAt-desc">Recently added</option>
+                    <option value="name-asc">Name A–Z</option>
+                    <option value="name-desc">Name Z–A</option>
+                    <option value="studentId-asc">Student ID</option>
+                    <option value="department-asc">Department</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="table-wrap directory-table-wrap">
+                <table class="directory-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Student</th><th scope="col">Student ID</th>
+                      <th scope="col">Department / Course</th><th scope="col">Year</th>
+                      <th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="student-list"><tr><td class="empty-state" colspan="6">Loading students...</td></tr></tbody>
+                </table>
+              </div>
+
+              <div class="pagination">
+                <span id="pagination-summary">—</span>
+                <div class="pagination-actions">
+                  <button class="page-button" id="previous-page" type="button" aria-label="Previous page" disabled><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                  <span class="page-indicator" id="page-indicator">Page 1 of 1</span>
+                  <button class="page-button" id="next-page" type="button" aria-label="Next page" disabled><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                </div>
+              </div>
+            </section>
+            <p class="page-error" id="directory-error" role="status" aria-live="polite"></p>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="student-dialog" id="student-dialog" aria-labelledby="dialog-title">
+      <form class="student-form" id="student-form" novalidate>
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">STUDENT RECORD</p>
+            <h2 id="dialog-title">Register a student</h2>
+            <p>Fill in the details to create a student profile.</p>
+          </div>
+          <button class="icon-button dialog-close" id="close-dialog" type="button" aria-label="Close dialog"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+
+        <div class="form-grid">
+          <label>Student ID <span class="required-mark">*</span>
+            <input id="student-id" name="studentId" type="text" maxlength="20" placeholder="e.g. STU-2026-001" required autocomplete="off">
+            <small>Letters, numbers, and hyphens only.</small>
+          </label>
+          <label>Full name <span class="required-mark">*</span>
+            <input id="name" name="name" type="text" maxlength="100" placeholder="e.g. Alex Morgan" required autocomplete="name">
+          </label>
+          <label>Email address <span class="required-mark">*</span>
+            <input id="email" name="email" type="email" maxlength="254" placeholder="alex@example.edu" required autocomplete="email">
+          </label>
+          <label>Phone number <span class="required-mark">*</span>
+            <input id="phone" name="phone" type="tel" maxlength="24" placeholder="+1 555 123 4567" required autocomplete="tel">
+          </label>
+          <label>Department <span class="required-mark">*</span>
+            <input id="department" name="department" type="text" maxlength="80" placeholder="e.g. Engineering" required>
+          </label>
+          <label>Course / programme <span class="required-mark">*</span>
+            <input id="course" name="course" type="text" maxlength="100" placeholder="e.g. Computer Science" required>
+          </label>
+          <label>Year of study <span class="required-mark">*</span>
+            <select id="year" name="year" required>
+              <option value="">Select year</option>
+              <option value="1">Year 1</option><option value="2">Year 2</option>
+              <option value="3">Year 3</option><option value="4">Year 4</option>
+              <option value="5">Year 5</option><option value="6">Year 6</option>
+              <option value="7">Year 7</option><option value="8">Year 8</option>
+            </select>
+          </label>
+          <label>Enrollment status
+            <select id="status" name="status">
+              <option value="Active">Active</option>
+              <option value="On Leave">On leave</option>
+              <option value="Graduated">Graduated</option>
+            </select>
+          </label>
+        </div>
+        <p class="form-message" id="form-message" role="alert" aria-live="assertive"></p>
+        <div class="dialog-actions">
+          <button class="button button-quiet" id="cancel-dialog" type="button">Cancel</button>
+          <button class="button button-primary" id="save-student" type="submit"><i class="fa-solid fa-check" aria-hidden="true"></i> Save student</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
